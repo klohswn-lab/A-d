@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>متجري</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<style>
+  body {
+    margin: 0; font-family: Arial; background:#0f172a; color:white; text-align:center; padding:40px 20px;
+  }
+  .card { max-width:400px; margin:auto; background:#020617; border-radius:16px; padding:30px; }
+  .logo { width:120px; height:120px; border-radius:24px; margin-bottom:20px; }
+  h1 { margin:10px 0; }
+  p { opacity:0.8; margin-bottom:30px; }
+  #installBtn { display:none; background:#2563eb; border:none; padding:15px 25px; color:white; font-size:18px; border-radius:12px; cursor:pointer; width:100%; }
+  #installBtn:hover { background:#1d4ed8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="icon-192.png" class="logo">
+  <h1>متجري</h1>
+  <p>اضغط الزر لتثبيت التطبيق مباشرة على جهازك</p>
+
+  <button id="installBtn">Direct Install</button>
+  <div id="iosNote" style="display:none; margin-top:15px; opacity:0.6;">
+    على iPhone: افتح الموقع من Safari ثم زر المشاركة → Add to Home Screen
+  </div>
+</div>
+
+<script>
+// تسجيل Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+
+// اكتشاف iOS
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const installBtn = document.getElementById("installBtn");
+const iosNote = document.getElementById("iosNote");
+let deferredPrompt;
+
+// Android Direct Install
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'block';
+});
+
+// زر التثبيت
+installBtn.addEventListener('click', async () => {
+  if (isIOS) {
+    iosNote.style.display = 'block';
+  } else {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  }
+});
+
+// إذا جهاز iOS فقط
+if(isIOS) {
+  installBtn.style.display = 'block';
+}
+</script>
+</body>
+</html>
